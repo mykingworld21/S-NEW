@@ -11,8 +11,8 @@
 :root{--navy:#12324a;--deep:#0b2233;--bg:#fff;--soft:#f3f6f8;--ink:#14212b;--ink2:#566672;--line:#dfe6eb;--link:#17587b;
 --high:#ad2a22;--highbg:#fbe9e7;--highmap:#c4473d;--med:#8a5300;--medbg:#fcf0da;--medmap:#eab655;--low:#256b48;--lowbg:#e4f3ea;--lowmap:#8cc7a5;--old:#5b3fa8;--oldbg:#f0ebfb;
 --serif:"SCML Serif",Georgia,"Noto Serif",serif;--sans:"SCML Sans",system-ui,Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1a23;--soft:#15242f;--ink:#e9eff3;--ink2:#9fb0bc;--line:#263946;--link:#86c5e4;
---high:#ff9d93;--highbg:#46201e;--highmap:#a63d34;--med:#f3c277;--medbg:#41300f;--medmap:#93691c;--low:#8fd6ae;--lowbg:#173626;--lowmap:#2f6b4b;--old:#cdbdff;--oldbg:#2b2350}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1a23;--soft:#15242f;--ink:#e9eff3;--ink2:#9fb0bc;--line:#263946;--link:#86c5e4;
+--high:#ff9d93;--highbg:#46201e;--highmap:#a63d34;--med:#f3c277;--medbg:#41300f;--medmap:#93691c;--low:#8fd6ae;--lowbg:#173626;--lowmap:#2f6b4b;--old:#cdbdff;--oldbg:#2b2350}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:16px/1.5 var(--sans);color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
@@ -30,6 +30,8 @@ header .upd{font-size:.8rem;color:#b9ccd8;margin-top:1px}
 #live.live i{background:#6fdc9c}#live.offline i{background:none;border:2px solid #f3c277}#live.problem i{background:#ff9d93;border-radius:2px}
 header button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:22px;min-height:44px;padding:0 16px;font-size:.88rem;font-weight:600}
 header button:disabled{opacity:.6}
+#theme{display:none;width:44px;padding:0;margin-right:10px}#theme svg{display:block;width:21px;height:21px;margin:0 auto}
+@media (min-width:600px){#theme{display:block}}
 main{flex:1;overflow-y:auto;background:var(--bg)}
 .page{max-width:1080px;margin:0 auto;padding:24px 20px 40px}
 nav{flex:none;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:0 4px}
@@ -87,7 +89,7 @@ button.card.row{display:flex;align-items:center}
 .chips{display:flex;flex-wrap:wrap;margin:10px 0 2px}
 .chips button{flex:none;min-height:44px;border:1px solid var(--line);background:none;border-radius:22px;padding:0 17px;margin:0 8px 8px 0;font-size:.92rem;font-weight:500}
 .chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-@media (prefers-color-scheme:dark){.chips button[aria-pressed=true]{background:#e9eff3;border-color:#e9eff3;color:#12324a}}
+[data-theme=dark] .chips button[aria-pressed=true]{background:#e9eff3;border-color:#e9eff3;color:#12324a}
 ul{margin:0 0 10px;padding-left:19px}li{margin-bottom:8px}li::marker{color:var(--ink2)}
 .ev{border-top:1px solid var(--line);padding:16px 0}.ev:first-child{border-top:0;padding-top:0}.ev.old{border-top:0;padding:14px;margin:10px 0}
 a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
@@ -108,7 +110,7 @@ td.n.now{font:1.16rem/1.4 var(--serif)}
 .cell.High{background:var(--highmap);color:#fff}.cell.Medium{background:var(--medmap)}.cell.Low{background:var(--lowmap)}
 .cell.none{opacity:.34}
 .cell.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink)}
-@media (prefers-color-scheme:dark){.cell{color:#fff}}
+[data-theme=dark] .cell{color:#fff}
 .key{display:flex;flex-wrap:wrap;margin:12px 0 4px 30px;font-size:.84rem;color:var(--ink2)}.key span{margin-right:16px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
 .tick{display:flex;align-items:flex-start}.tick input{width:26px;height:26px;flex:none;margin:0 14px 0 0;accent-color:#17587b}
 .done h4{text-decoration:line-through;color:var(--ink2)}
@@ -134,6 +136,7 @@ button.card.row:hover h4,a:hover{color:var(--link)}.cell{min-height:76px;font-si
 <body>
 <header>
   <div class="who"><div class="row"><h1>SCML Analytics</h1><div id="live" role="status"><i></i><span></span></div></div><div class="upd" id="upd"></div></div>
+  <button id="theme" type="button"></button>
   <button id="refresh" type="button">Refresh</button>
 </header>
 <main id="main" tabindex="-1"></main>
@@ -167,6 +170,7 @@ function svg(cls,box,shapes){
   return e;
 }
 var ICON={dash:"M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z",risks:"M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.1",map:"M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",
+  moon:"M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z",sun:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
   news:"M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-2M7.5 9h6M7.5 12.5h6M7.5 16h3.5",more:"M5 12h.1M12 12h.1M19 12h.1",next:"M9 5l7 7-7 7",prev:"M15 5l-7 7 7 7"};
 function icon(n,cls){return svg("ico "+(cls||""),"0 0 24 24",[["path",{d:ICON[n],"stroke-width":n==="more"?3:1.7}]])}
 // The arc is a plain filled shape. A dashed circle, the usual way, makes Android 8 drop parts of the screen.
@@ -189,6 +193,15 @@ function pit(){
     ["circle",{cx:685,cy:92,r:2.4,fill:"#c9d7df"}],["circle",{cx:711,cy:92,r:2.4,fill:"#c9d7df"}]]);
   p.setAttribute("preserveAspectRatio","xMaxYMax slice");return p;
 }
+// Light, dark, or "" to follow the device. The choice is kept on this device.
+var DEVICE=window.matchMedia("(prefers-color-scheme:dark)");
+function isDark(){var t=pref("theme");return t?t==="dark":DEVICE.matches}
+function paint(){
+  var dark=isDark(),b=$("theme"),say="Switch to "+(dark?"light":"dark")+" mode";
+  document.documentElement.setAttribute("data-theme",dark?"dark":"light");
+  b.textContent="";b.appendChild(icon(dark?"sun":"moon"));b.setAttribute("aria-label",say);b.title=say;
+}
+function setTheme(t){pref("theme",t);paint()}
 function add(e,c){if(c==null||c===false)return;if(Array.isArray(c))c.forEach(function(x){add(e,x)});else e.appendChild(c.nodeType?c:document.createTextNode(String(c)))}
 function day(s){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||"");return m?+m[3]+" "+MON[m[2]-1]+" "+m[1]:(s||ND)}
 function stamp(s){var m=/T(\d\d):(\d\d)/.exec(s||"");if(!m)return day(s);var H=+m[1];return day(s)+", "+(H%12||12)+":"+m[2]+(H<12?" AM":" PM")+" IST"}
@@ -378,6 +391,8 @@ V.news=function(){
 };
 V.more=function(){
   return [h("h2",null,"More"),MORE.map(function(m){return h("button",{class:"card row",type:"button",onclick:function(){go(m[0])}},h("span",{class:"grow"},h("h4",null,m[1]),h("span",{class:"small muted"},m[2])),icon("next","go"))}),
+    h("h3",null,"Appearance"),chips([["","Automatic"],["light","Light"],["dark","Dark"]],function(){return pref("theme")||""},setTheme),
+      h("p",{class:"small muted"},"Automatic follows your phone or computer. Your choice is kept on this device only."),
     h("h3",null,"This device"),h("div",{class:"panel"},h("p",null,S.message||""),h("p",{class:"small muted"},(S.lastCheck?"Last successful check: "+new Date(S.lastCheck).toLocaleString("en-IN")+". ":"")+"App version "+S.shellName+", data version "+S.seq+"."),
       S.olderLayout?h("p",{class:"small"},"The newest screen design did not start, so an earlier one is showing."):null,
       h("button",{class:"link",type:"button",onclick:function(){go("lock")}},"Lock this device"))];
@@ -448,6 +463,8 @@ function header(){
 window.onShellStatus=function(){var was=S.state;header();var c=stack[stack.length-1];if(was!==S.state&&S.state!=="checking"&&document.activeElement.tagName!=="INPUT"){c.y=$("main").scrollTop;draw()}};
 window.onShellBack=function(){return goBack()};
 $("refresh").addEventListener("click",function(){Shell.refresh()});
+$("theme").addEventListener("click",function(){setTheme(isDark()?"light":"dark");if(stack[stack.length-1].v==="more"){stack[stack.length-1].y=$("main").scrollTop;draw()}});
+DEVICE.addListener(paint);paint();
 D=JSON.parse(Shell.data());
 header();
 var saved=pref("view");
