@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self'; worker-src 'self'; frame-src 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12324a">
+<title>SCML Analytics</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#12324a;color:#fff;font:17px/1.45 system-ui,Roboto,sans-serif}
+#lock{box-sizing:border-box;max-width:460px;margin:0 auto;padding:12vh 24px 24px}
+[hidden]{display:none!important}
+h1{font-size:1.6rem;margin:0 0 12px}
+p{margin:0 0 20px;color:#d5e2ea}
+label{display:block}
+input[type=password],input[type=text]{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin:6px 0 14px;border:1px solid #a9c0cd;border-radius:8px;background:#fff;color:#17222b}
+.check{display:flex;align-items:flex-start;margin-bottom:14px}
+.check input{width:22px;height:22px;margin:1px 10px 0 0;flex:none}
+.check small{display:block;color:#d5e2ea;font-size:.85rem}
+button{font:inherit;font-weight:600;width:100%;min-height:48px;border:0;border-radius:8px;background:#fff;color:#12324a;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #f2a600;outline-offset:2px}
+#note{color:#ffd27a;margin-top:18px;min-height:1.5em}
+iframe{display:block;border:0;width:100%;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<form id="lock" hidden>
+  <h1>SCML Analytics</h1>
+  <p>Type your passphrase to open the data.</p>
+  <label>Passphrase<input id="pass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <label class="check"><input id="show" type="checkbox"><span>Show the words</span></label>
+  <label class="check"><input id="keep" type="checkbox"><span>Remember on this device<small>Only on your own phone or computer. Leave it off on a shared one.</small></span></label>
+  <button id="go">Unlock</button>
+  <p id="note" role="status"></p>
+</form>
+<noscript><p style="padding:24px">Please turn on JavaScript to use SCML Analytics.</p></noscript>
+<script src="shell.js"></script>
+</body>
+</html>

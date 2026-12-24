@@ -72,6 +72,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 svg.trend{display:block;width:100%;height:70px}
 .fields select{padding:0 8px}
 @media (max-width:359px){nav button{font-size:.7rem}.fields select{font-size:.9rem;padding:0 4px}header button{padding:0 10px}}
+@media (min-width:900px){header{padding:12px 24px}nav{order:1;border-top:0;border-bottom:1px solid var(--line);justify-content:center}main{order:2;padding-top:24px}nav button{flex:0 1 150px;border-top:0;border-bottom:3px solid transparent;font-size:.95rem}nav button[aria-current=page]{border-bottom-color:var(--accent)}nav button:hover,.card[type=button]:hover{background:var(--bg)}.cell:hover{opacity:.8}}
 </style>
 </head>
 <body>
@@ -84,6 +85,7 @@ svg.trend{display:block;width:100%;height:70px}
 <script>
 "use strict";
 (function(){
+if(!window.Shell){location.replace("web/");return}   // opened straight from the web address
 var D=null,S={},stack=[],filters={q:"",level:"",scope:"",cat:""},newsGroup="",cell="",$=function(i){return document.getElementById(i)};
 var TABS=[["dash","Dashboard"],["risks","Risks"],["map","Heat map"],["news","News"],["more","More"]];
 var MORE=[["todo","Pending Activities","Actions for management, with a tick list"],["decisions","Decisions","Judgement calls behind this analysis"],["sources","Data and Sources","Where every figure comes from, and what could not be checked"]];
@@ -269,12 +271,12 @@ V.news=function(){
 };
 V.more=function(){
   return [h("h2",null,"More"),MORE.map(function(m){return h("button",{class:"card",type:"button",onclick:function(){go(m[0])}},h("h4",null,m[1]),h("span",{class:"small muted"},m[2]))}),
-    h("h3",null,"This phone"),h("div",{class:"card"},h("p",null,S.message||""),h("p",{class:"small muted"},(S.lastCheck?"Last successful check: "+new Date(S.lastCheck).toLocaleString("en-IN")+". ":"")+"App version "+S.shellName+", data version "+S.seq+"."),
+    h("h3",null,"This device"),h("div",{class:"card"},h("p",null,S.message||""),h("p",{class:"small muted"},(S.lastCheck?"Last successful check: "+new Date(S.lastCheck).toLocaleString("en-IN")+". ":"")+"App version "+S.shellName+", data version "+S.seq+"."),
       S.olderLayout?h("p",{class:"small"},"The newest screen design did not start, so an earlier one is showing."):null,
-      h("button",{class:"link",type:"button",onclick:function(){go("lock")}},"Lock this phone"))];
+      h("button",{class:"link",type:"button",onclick:function(){go("lock")}},"Lock this device"))];
 };
 V.lock=function(){
-  return [back(),h("h2",null,"Lock this phone?"),h("p",null,"The data will be hidden until the passphrase is typed again. Your ticks are kept."),
+  return [back(),h("h2",null,"Lock this device?"),h("p",null,"The data will be hidden until the passphrase is typed again. Your ticks are kept."),
     h("div",{class:"tiles"},h("button",{class:"High",type:"button",onclick:function(){Shell.lock()}},"Lock now"),h("button",{type:"button",class:"Low",onclick:goBack},"Keep open"))];
 };
 function actionCard(a){
@@ -291,7 +293,7 @@ function actionCard(a){
 V.todo=function(){
   var t=pref("ticks")||{},o={High:0,Medium:1,Low:2},s=D.actions.slice().sort(function(a,b){return (!!t[a.id]-!!t[b.id])||o[a.priority]-o[b.priority]});
   var n=s.filter(function(a){return !t[a.id]}).length;
-  return [back(),h("h2",null,"Pending Activities"),h("p",{class:"small muted"},n+" pending, "+(s.length-n)+" done. Ticks are saved on this phone only."),s.map(actionCard)];
+  return [back(),h("h2",null,"Pending Activities"),h("p",{class:"small muted"},n+" pending, "+(s.length-n)+" done. Ticks are saved on this device only."),s.map(actionCard)];
 };
 V.decisions=function(){
   return [back(),h("h2",null,"Decisions"),h("p",{class:"small muted"},"Judgement calls made while preparing this analysis."),D.decisions.map(function(d){
