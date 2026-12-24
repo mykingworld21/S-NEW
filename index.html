@@ -345,7 +345,7 @@ V.map=function(){
   return [h("h2",null,"Heat map"),h("p",{class:"muted"},"Impact goes up the side, likelihood along the bottom."),g,
     h("div",{class:"key"},[["High","high","15 to 25"],["Medium","med","8 to 14"],["Low","low","1 to 7"]].map(function(x){return h("span",null,h("i",{style:"background:var(--"+x[1]+"map)"}),x[0]+", "+x[2])})),h("div",{style:"margin-top:14px;max-width:620px"},pick),
     h("h3",null,"Key financials"),finance(),
-    h("h3",null,"What the levels mean"),h("div",{class:"panel"},["impact","likelihood"].map(function(k){return h("div",null,h("b",null,k==="impact"?"Impact":"Likelihood"),h("ul",{style:"list-style:none;padding:0"},D.scoring[k].map(function(t,i){return h("li",null,(i+1)+": "+t)})))}))];
+    h("h3",null,"What the levels mean"),h("div",{class:"panel"},["impact","likelihood"].map(function(k){return h("div",null,h("b",null,k==="impact"?"Impact":"Likelihood"),h("ul",{style:"list-style:none;padding:0"},D.scoring[k].map(function(t,i){return h("li",null,(i+1)+": "+t.replace(/^\d: */,""))})))}))];
 };
 function num(f){
   if(typeof f.value!=="number")return "Not disclosed";
