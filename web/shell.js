@@ -4,7 +4,7 @@ var PUBLIC_KEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcMsxByItwJu3X4B9mZxKst4dKx6i
 (function(){
 var $=function(i){return document.getElementById(i)},P="scml:",VERSION=1,subtle=window.crypto&&crypto.subtle;
 var enc=new TextEncoder(),dec=new TextDecoder();
-var current=null,key=null,plain="",frame=null,ready=false,S={state:"checking",message:"",lastCheck:0},checking=false;
+var current=null,key=null,plain="",frame=null,ready=false,S={state:"checking",message:"",lastCheck:0},checking=null;
 
 function b64(s){var t=atob(s),a=new Uint8Array(t.length),i;for(i=0;i<a.length;i++)a[i]=t.charCodeAt(i);return a}
 function hex(buf){return Array.from(new Uint8Array(buf)).map(function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}
@@ -113,7 +113,8 @@ $("lock").addEventListener("submit",async function(ev){
   if(!$("pass").value.trim()){$("note").textContent="Please type the passphrase first.";return}
   $("go").disabled=true;$("note").textContent="Opening.";
   try{
-    if(!current)current=await update();
+    if(!current)await check();             // first visit: wait for the download already under way
+    if(!current)throw S.state==="offline"?new Error("offline"):new Rejected(S.why||"unknown");
     var k=await unlock($("pass").value);await open(k);
     if($("keep").checked)await remember(k).catch(function(){});else await forget();
     $("pass").value="";show();
@@ -121,7 +122,8 @@ $("lock").addEventListener("submit",async function(ev){
     $("go").disabled=false;
     $("note").textContent=e instanceof Rejected?"The download failed its safety check ("+e.message+"). Please try again later."
       :e.message==="offline"?"No connection. Connect to the internet the first time you use this browser."
-      :"That passphrase is not right. Check the spelling and the spaces between words.";
+      :e.name==="OperationError"?"That passphrase is not right. Check the spelling and the spaces between words."
+      :"Could not open the data in this browser ("+e.name+").";
   }
 });
 
@@ -130,19 +132,22 @@ function tell(state,message){
   S.state=state;S.message=message;
   try{if(frame&&ready&&frame.contentWindow.onShellStatus)frame.contentWindow.onShellStatus()}catch(e){}
 }
-async function check(){
-  if(checking)return;
-  checking=true;tell("checking","Checking for updates");
+function check(){
+  if(!checking)checking=runCheck().then(function(){checking=null},function(){checking=null});
+  return checking;
+}
+async function runCheck(){
+  tell("checking","Checking for updates");
   try{
     var v=await update();S.lastCheck=Date.now();
     if(v)current=v;
     tell("live",v?"Updated just now":"You have the latest version");
     if(v&&key){try{await open(key);show()}catch(e){await forget();key=null;ask("The passphrase has changed. Please type the new one.")}}
   }catch(e){
+    if(e instanceof Rejected)S.why=e.message;
     if(e instanceof Rejected)tell("problem","The new download failed its safety check ("+e.message+"). Showing the last good copy.");
     else tell("offline","No connection. Showing the last good copy.");
   }
-  checking=false;
 }
 
 // The browser's Back button follows the screens: each deeper screen is one step in the browser's history.
